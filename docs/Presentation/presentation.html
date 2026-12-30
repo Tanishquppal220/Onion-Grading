@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OnionGrade AI — Project Presentation</title>
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & SYSTEM VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-dark: #09070F;
+      --bg-surface: #120F1D;
+      --bg-card: rgba(26, 21, 40, 0.75);
+      --bg-card-hover: rgba(38, 30, 60, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(176, 46, 107, 0.35);
+      --border-purple: rgba(126, 66, 255, 0.4);
+
+      /* Project Specific Palette */
+      --onion-purple: #7E42FF;
+      --onion-purple-deep: #2D1B4E;
+      --onion-magenta: #E03685;
+      --onion-magenta-deep: #B02E6B;
+      --harvest-amber: #FFB443;
+      --sprout-green: #10B981;
+      --danger-red: #EF4444;
+
+      /* Typography & Text */
+      --text-white: #FFFFFF;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      /* Fonts */
+      --font-heading: 'Outfit', 'Poppins', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Dimensions & Transitions */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-full: 9999px;
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(126, 66, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(224, 54, 133, 0.10) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(45, 27, 78, 0.25) 0%, transparent 70%);
+    }
+
+    /* ==========================================================================
+       FULL VIEWPORT PRESENTATION STAGE (100VW x 100VH)
+       ========================================================================== */
+    .deck-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Progress Bar */
+    .progress-bar-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 50;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, var(--onion-magenta), var(--onion-purple));
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px var(--onion-magenta);
+    }
+
+    /* Slides Wrapper */
+    .slides-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: clamp(20px, 3vh, 44px) clamp(24px, 4vw, 64px);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px) scale(0.99);
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(12px, 1.8vw, 24px);
+      flex-shrink: 0;
+    }
+    .slide-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(126, 66, 255, 0.12);
+      border: 1px solid var(--border-purple);
+      color: #D8B4FE;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: clamp(11px, 0.9vw, 13px);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .slide-number-pill {
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 1vw, 14px);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Slide Content Layouts */
+    .slide-body {
+      flex: 1;
+      display: grid;
+      gap: clamp(18px, 2.5vw, 36px);
+      align-items: center;
+      min-height: 0;
+    }
+    .layout-2col {
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+    .layout-2col-reverse {
+      grid-template-columns: 0.95fr 1.05fr;
+    }
+    .layout-hero {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+    .layout-full {
+      grid-template-columns: 1fr;
+    }
+
+    /* Typography */
+    h1.slide-title {
+      font-family: var(--font-heading);
+      font-size: clamp(26px, 3.4vw, 44px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-white);
+      margin-bottom: clamp(8px, 1.2vw, 16px);
+    }
+    h2.slide-subtitle {
+      font-family: var(--font-body);
+      font-size: clamp(14px, 1.35vw, 18px);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: clamp(14px, 2vw, 24px);
+    }
+    .highlight-purple {
+      color: #C084FC;
+    }
+    .highlight-green {
+      color: var(--sprout-green);
+    }
+    .highlight-amber {
+      color: var(--harvest-amber);
+    }
+
+    /* Cards & Containers */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: clamp(12px, 1.4vw, 20px);
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+    }
+    .glass-card:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-card-hover);
+    }
+
+    /* Key Metric Badges Grid */
+    .metric-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: clamp(12px, 1.8vw, 24px);
+    }
+    .metric-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .metric-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 1.2vw, 16px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--onion-magenta), transparent);
+    }
+    .metric-val {
+      font-family: var(--font-heading);
+      font-size: clamp(24px, 2.8vw, 36px);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-white);
+    }
+    .metric-lbl {
+      font-size: clamp(11px, 0.85vw, 13px);
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 0.75vw, 11px);
+      color: var(--sprout-green);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Feature Bullet Items */
+    .bullet-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.2vw, 16px);
+    }
+    .bullet-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: clamp(10px, 1vw, 14px);
+    }
+    .bullet-icon {
+      width: clamp(26px, 2.2vw, 32px);
+      height: clamp(26px, 2.2vw, 32px);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      background: rgba(126, 66, 255, 0.15);
+      color: #C084FC;
+      border: 1px solid var(--border-purple);
+    }
+    .bullet-icon.red {
+      background: rgba(239, 68, 68, 0.15);
+      color: #F87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .bullet-icon.green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .bullet-icon.amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FBBF24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    .bullet-title {
+      font-size: clamp(13px, 1.1vw, 16px);
+      font-weight: 600;
+      color: var(--text-white);
+      margin-bottom: 2px;
+    }
+    .bullet-desc {
+      font-size: clamp(12px, 0.95vw, 14px);
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Image Display & Frame */
+    .image-showcase-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      max-height: calc(100vh - 160px);
+      background: #000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .image-showcase-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+    .image-showcase-box:hover img {
+      transform: scale(1.02);
+    }
+    .image-overlay-badge {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(10, 8, 18, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-white);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .image-overlay-badge svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--onion-magenta);
+    }
+
+    /* Interactive Tab Switcher */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: clamp(11px, 0.85vw, 13px);
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: var(--font-body);
+    }
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-white);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--onion-magenta-deep), var(--onion-purple-deep));
+      border-color: var(--onion-magenta);
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    .tab-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Comparison Table Styling */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: clamp(11px, 0.95vw, 13px);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .compare-table th {
+      background: rgba(45, 27, 78, 0.7);
+      color: var(--text-white);
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .compare-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+    }
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table tr.highlight-row {
+      background: rgba(126, 66, 255, 0.12);
+    }
+    .compare-table tr.highlight-row td {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+    .badge-win {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Pipeline 8-Step Flow Horizontal */
+    .flow-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .flow-node {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      position: relative;
+    }
+    .flow-node.active-glow {
+      border-color: var(--onion-purple);
+      background: rgba(126, 66, 255, 0.08);
+    }
+    .flow-node-step {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--onion-magenta);
+      font-weight: 700;
+    }
+    .flow-node-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-white);
+      margin-top: 2px;
+    }
+    .flow-node-detail {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Math Formula Callout Box */
+    .math-callout {
+      background: rgba(15, 12, 26, 0.95);
+      border-left: 3px solid var(--onion-magenta);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 1vw, 14px);
+      color: #F8FAFC;
+      margin: 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .math-callout .math-expr {
+      color: #F472B6;
+      font-weight: 600;
+    }
+    .math-expr-inline {
+      font-family: var(--font-mono);
+      color: #F472B6;
+      font-weight: 500;
+      background: rgba(244, 114, 182, 0.08);
+      border: 1px solid rgba(244, 114, 182, 0.2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .math-var {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 600;
+      color: #F1F5F9;
+    }
+
+
+
+    /* ==========================================================================
+       CLICK-TO-ZOOM LIGHTBOX
+       ========================================================================== */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 8, 0.94);
+      backdrop-filter: blur(16px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      cursor: zoom-out;
+    }
+    .lightbox-modal.open {
+      display: flex;
+    }
+    .lightbox-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+      border: 1px solid var(--border-subtle);
+    }
+    .lightbox-caption {
+      margin-top: 14px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: var(--font-mono);
+      background: rgba(20, 15, 30, 0.9);
+      padding: 6px 18px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-purple);
+    }
+
+    /* Helper Utilities */
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .flex-col { display: flex; flex-direction: column; }
+    .gap-sm { gap: 8px; }
+    .gap-md { gap: 14px; }
+    .text-mono { font-family: var(--font-mono); }
+  
+    /* ==========================================================================
+       PRINT MEDIA STYLES (16:9 Widescreen Landscape Presentation)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: 297mm 167.0625mm;
+        margin: 0;
+      }
+
+      *, *:before, *:after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 297mm !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #09070F !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #deckContainer {
+        width: 297mm !important;
+        height: auto !important;
+        overflow: visible !important;
+        position: static !important;
+        display: block !important;
+      }
+
+      .progress-bar-wrap,
+      .lightbox-modal,
+      .image-overlay-badge,
+      .tab-bar,
+      .keyboard-hint {
+        display: none !important;
+      }
+
+      .highlight-purple {
+        color: #C084FC !important;
+        background: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        -webkit-text-fill-color: #C084FC !important;
+      }
+
+      .slides-viewport {
+        position: static !important;
+        width: 297mm !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        width: 297mm !important;
+        height: 167.0625mm !important;
+        min-height: 167.0625mm !important;
+        max-height: 167.0625mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        box-sizing: border-box !important;
+        padding: 12mm 18mm !important;
+        background: #09070F !important;
+        overflow: hidden !important;
+      }
+
+      .tab-content {
+        display: none !important;
+      }
+      .tab-content.active {
+        display: block !important;
+      }
+
+      .metric-card, .glass-card, .card {
+        page-break-inside: avoid !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- MAIN DECK 16:9 CONTAINER -->
+  <div class="deck-container" id="deckContainer">
+    
+    <!-- Top Progress Bar -->
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- VIEWPORT OF SLIDES -->
+    <div class="slides-viewport" id="viewport">
+
+      <!-- ====================================================================
+           SLIDE 1: TITLE & EXECUTIVE SUMMARY
+           ==================================================================== -->
+      <section class="slide active" data-slide="1" data-title="Executive Overview">
+        <div class="slide-header">
+          <div class="slide-tagline">Computer Vision & Deep Learning Presentation • 2026</div>
+          <div class="slide-number-pill">01 / 12</div>
+        </div>
+
+        <div class="slide-body layout-hero">
+          <div>
+            <h1 class="slide-title">
+              Onion Quality Assessment & <span class="highlight-purple">Automated Lot Grading</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Replacing subjective human eye-grading with sub-millimeter, audit-grade computer vision at Indian APMC mandis.
+            </h2>
+
+            <div class="glass-card" style="margin-bottom: 16px; border-left: 3px solid var(--onion-magenta);">
+              <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                <strong style="color: var(--text-white);">Student:</strong> Tanishq Uppal (12404578) &nbsp;•&nbsp; 
+                <strong style="color: var(--text-white);">Course:</strong> CSE471 Computer Vision &nbsp;•&nbsp;
+                <strong style="color: var(--text-white);">Faculty Guide:</strong> Abhishek Tiwari (UID: 35064) &nbsp;•&nbsp;
+                <strong style="color: var(--text-white);">School:</strong> CSE, LPU
+              </div>
+            </div>
+
+            <div class="metric-grid-4">
+              <div class="metric-card">
+                <div class="metric-val" style="color: #A855F7;">96.7%</div>
+                <div class="metric-lbl">Mask mAP@0.5</div>
+                <div class="metric-sub">Target ≥ 85% ✓</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #EC4899;">94.3%</div>
+                <div class="metric-lbl">Defect Accuracy</div>
+                <div class="metric-sub">Top-1 4-Class ✓</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #34D399;">±0.8 mm</div>
+                <div class="metric-lbl">Sizing Precision</div>
+                <div class="metric-sub">Paper Baseline ±2.5 mm ✓</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #FBBF24;">&lt; 50 ms</div>
+                <div class="metric-lbl">Tray Latency</div>
+                <div class="metric-sub">50–100 Bulbs ✓</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="image-showcase-box" onclick="openLightbox('images/01_annotated_pipeline_sample.jpg', 'Multi-Bulb Real-Time Detection & Sizing Overlay')">
+            <img src="images/01_annotated_pipeline_sample.jpg" alt="Pipeline Sample">
+            <div class="image-overlay-badge">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              Click to Zoom Live Overlay
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 2: THE MANDI CRISIS (PROBLEM STATEMENT)
+           ==================================================================== -->
+      <section class="slide" data-slide="2" data-title="The Mandi Spoilage Crisis">
+        <div class="slide-header">
+          <div class="slide-tagline">Problem Statement • Field Reality</div>
+          <div class="slide-number-pill">02 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Onion Grading is Still Done by Eye — <span class="highlight-purple">Costing Billions</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              The Indian government procures ~500,000 MT annually for the Central Buffer Stock (Nashik APMC belt). Visual appraisal creates three systemic points of failure:
+            </h2>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon red">⚖️</div>
+                <div>
+                  <div class="bullet-title">Farmer–Trader Mandi Disputes</div>
+                  <div class="bullet-desc">Subjective estimation under fatigue & variable lighting triggers heated disputes over lot rejections, halting auction yard operations.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon red">🍂</div>
+                <div>
+                  <div class="bullet-title">30% to 40% Post-Harvest Storage Losses</div>
+                  <div class="bullet-desc">Latent neck-rot and emerging sprouts escape human eyes, enter CWC storage chawls, and cross-contaminate entire buffer stocks.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon amber">📜</div>
+                <div>
+                  <div class="bullet-title">Statutory Non-Compliance</div>
+                  <div class="bullet-desc">Manual graders cannot reliably measure the 45–65 mm equatorial diameter band mandated by DoCA, creating audit liability.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="image-showcase-box" onclick="openLightbox('images/12_demo_defect_reject.jpg', 'Inspection Reject Case: Latent Sprouting & Tunic Damage')">
+              <img src="images/12_demo_defect_reject.jpg" alt="Defective lot rejection">
+              <div class="image-overlay-badge">
+                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                Real Mandi Spoilage Sample
+              </div>
+            </div>
+            <div class="glass-card" style="margin-top: 12px; font-size: 12px; color: var(--text-secondary);">
+              <strong style="color: var(--harvest-amber);">Literature Void:</strong> Existing sorting machines process only 1 bulb/sec on rotating turntables; lab computer vision breaks under smartphone tilt (±2.5 mm error blows up to ~±8 mm).
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 3: SYSTEM PIPELINE ARCHITECTURE
+           ==================================================================== -->
+      <section class="slide" data-slide="3" data-title="End-to-End Pipeline">
+        <div class="slide-header">
+          <div class="slide-tagline">System Architecture • Full Workflow</div>
+          <div class="slide-number-pill">03 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              One Photo → <span class="highlight-purple">Sub-Millimeter Inspection</span> in &lt; 50 ms
+            </h1>
+            <h2 class="slide-subtitle">
+              A streamlined, deterministic 8-step pipeline operating on a single handheld smartphone photo without expensive hardware rigs.
+            </h2>
+
+            <div class="flow-steps-grid">
+              <div class="flow-node">
+                <div class="flow-node-step">STEP 01</div>
+                <div class="flow-node-title">Tray Photo</div>
+                <div class="flow-node-detail">Handheld RGB</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-node-step">STEP 02</div>
+                <div class="flow-node-title">ArUco Card</div>
+                <div class="flow-node-detail">50 mm Fiducial</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-node-step">STEP 03</div>
+                <div class="flow-node-title">Homography</div>
+                <div class="flow-node-detail">Tilt Comp.</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-node-step">STEP 04</div>
+                <div class="flow-node-title">Focal Fix</div>
+                <div class="flow-node-detail">Height Comp.</div>
+              </div>
+              <div class="flow-node active-glow">
+                <div class="flow-node-step">STEP 05</div>
+                <div class="flow-node-title">YOLOv8n-seg</div>
+                <div class="flow-node-detail">Polygon Masks</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-node-step">STEP 06</div>
+                <div class="flow-node-title">CIELAB ΔE</div>
+                <div class="flow-node-detail">Blemish %</div>
+              </div>
+              <div class="flow-node active-glow">
+                <div class="flow-node-step">STEP 07</div>
+                <div class="flow-node-title">YOLOv8n-cls</div>
+                <div class="flow-node-detail">4-Class Defect</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-node-step">STEP 08</div>
+                <div class="flow-node-title">Rule Engine</div>
+                <div class="flow-node-detail">DoCA / AGMARK</div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                <strong style="color: var(--sprout-green);">Deterministic Guarantee:</strong> Every stage after neural inference is pure deterministic geometry & statutory code. Same input photo generates the exact same measurements and SHA-256 certificate hash every single time.
+              </div>
+            </div>
+          </div>
+
+          <div class="image-showcase-box" onclick="openLightbox('images/01_annotated_pipeline_sample.jpg', 'End-to-End Multi-Bulb Instance Segmentation & Classification Overlay')">
+            <img src="images/01_annotated_pipeline_sample.jpg" alt="Annotated Pipeline Sample">
+            <div class="image-overlay-badge">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              Live Multi-Bulb Overlay
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 4: ARCHITECTURAL DECISION — DECOUPLED TWO-STAGE
+           ==================================================================== -->
+      <section class="slide" data-slide="4" data-title="Two-Stage Architecture">
+        <div class="slide-header">
+          <div class="slide-tagline">Core Innovation • Model Architecture</div>
+          <div class="slide-number-pill">04 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Why Decouple Segmentation <br/>& <span class="highlight-purple">Defect Classification?</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Rejecting monolithic single-stage models in favor of a specialized two-stage edge pipeline.
+            </h2>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon">🔍</div>
+                <div>
+                  <div class="bullet-title">Resolving the Spatial Scale Mismatch</div>
+                  <div class="bullet-desc">In a 640×640 multi-bulb shot, an early rot spot spans only ~4×4 px—destroyed by convolutional downsampling. Cropping isolated bulbs to 224×224 restores <strong>~10× magnification</strong> for fungal hyphae detection.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon">⚡</div>
+                <div>
+                  <div class="bullet-title">Ultra-Lightweight Edge Execution</div>
+                  <div class="bullet-desc">3.26M params (Seg) + 1.44M params (Cls) = <strong>4.7M total parameters</strong>. Executes in ~6.9 ms on GPU vs ~45M params (>100 ms) for Mask R-CNN.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon">🧩</div>
+                <div>
+                  <div class="bullet-title">Independent Modular Retraining</div>
+                  <div class="bullet-desc">Regional defects (e.g. *Stemphylium* blight) only require fine-tuning the 1.4M classifier crop dataset without disturbing the segmentation weights.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="image-showcase-box" onclick="openLightbox('images/02_comparison_old_vs_new.png', 'Architecture Comparison: Monolithic Single-Stage YOLO vs Decoupled Two-Stage Inference')">
+            <img src="images/02_comparison_old_vs_new.png" alt="Architecture Comparison">
+            <div class="image-overlay-badge">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              Monolithic vs Decoupled Model
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 5: STAGE 1 TRAINING ARTIFACTS & EVALUATION
+           ==================================================================== -->
+      <section class="slide" data-slide="5" data-title="Stage 1 Segmentation">
+        <div class="slide-header">
+          <div class="slide-tagline">Training Proof • Stage 1 YOLOv8n-seg</div>
+          <div class="slide-number-pill">05 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Stage 1 Instance Segmentation — <span class="highlight-green">96.7% Mask mAP</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Trained on 3,476 images (D1-A dataset). Recovers exact sub-pixel polygon boundaries to prevent bounding-box diagonal inflation error.
+            </h2>
+
+            <div class="metric-grid-3" style="margin-bottom: 16px;">
+              <div class="metric-card">
+                <div class="metric-val" style="color: #34D399;">96.7%</div>
+                <div class="metric-lbl">Mask mAP@0.5</div>
+                <div class="metric-sub">DoD Target ≥85%</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #A855F7;">96.3%</div>
+                <div class="metric-lbl">Box mAP@0.5</div>
+                <div class="metric-sub">95.3% Recall</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #60A5FA;">5.0 ms</div>
+                <div class="metric-lbl">GPU Latency</div>
+                <div class="metric-sub">3.26M Params</div>
+              </div>
+            </div>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon green">📐</div>
+                <div>
+                  <div class="bullet-title">Why Segmentation Over Bounding Boxes?</div>
+                  <div class="bullet-desc">Tilted onions inflate bounding box width by <span class="math-expr-inline"><span class="math-var">W</span><sub>box</sub> ≈ <span class="math-var">D</span>·cos <span class="math-var">θ</span> + <span class="math-var">H</span>·sin <span class="math-var">θ</span></span> (+10 to +20 mm error). Polygon masks allow algebraic conic ellipse fitting for true equatorial diameter <span class="math-expr-inline"><span class="math-var">D</span><sub>eq</sub></span>.</div>
+                </div>
+              </div>
+              <div class="bullet-item">
+                <div class="bullet-icon">⚡</div>
+                <div>
+                  <div class="bullet-title">Fast Convergence & Loss Decay</div>
+                  <div class="bullet-desc">Box, segregation, and DFL losses show monotonic decay over training epochs with zero gradient divergence.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Tab Switcher for Artifacts -->
+            <div class="tab-bar">
+              <button class="tab-btn active" onclick="switchTab(this, 's1-curves')">Loss & mAP Curves</button>
+              <button class="tab-btn" onclick="switchTab(this, 's1-pr')">Mask PR Curve</button>
+              <button class="tab-btn" onclick="switchTab(this, 's1-cm')">Confusion Matrix</button>
+              <button class="tab-btn" onclick="switchTab(this, 's1-val')">Val Predictions</button>
+            </div>
+
+            <div id="s1-curves" class="tab-view active">
+              <div class="image-showcase-box" onclick="openLightbox('images/03_stage1_training_curves.png', 'Stage 1 YOLOv8n-seg Training Curves: Rapid Convergence & mAP@0.5 Reaching 96.7%')">
+                <img src="images/03_stage1_training_curves.png" alt="Stage 1 Training Curves">
+                <div class="image-overlay-badge">Training Loss & mAP Metrics</div>
+              </div>
+            </div>
+
+            <div id="s1-pr" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/05_stage1_mask_pr_curve.png', 'Stage 1 Mask Precision-Recall Curve: High Precision Retention Across Recall Spans')">
+                <img src="images/05_stage1_mask_pr_curve.png" alt="Stage 1 Mask PR Curve">
+                <div class="image-overlay-badge">Mask Precision-Recall Curve</div>
+              </div>
+            </div>
+
+            <div id="s1-cm" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/04_stage1_confusion_matrix.png', 'Stage 1 Normalized Confusion Matrix: Clear Background vs Foreground Separation')">
+                <img src="images/04_stage1_confusion_matrix.png" alt="Stage 1 Confusion Matrix">
+                <div class="image-overlay-badge">Normalized Confusion Matrix</div>
+              </div>
+            </div>
+
+            <div id="s1-val" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/06_stage1_val_predictions.jpg', 'Stage 1 Validation Batch 0: Tight Polygon Mask Fit on Overlapping Crates')">
+                <img src="images/06_stage1_val_predictions.jpg" alt="Stage 1 Val Predictions">
+                <div class="image-overlay-badge">Validation Batch 0 Predictions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 6: STAGE 2 DEFECT CLASSIFICATION & DUAL GATING
+           ==================================================================== -->
+      <section class="slide" data-slide="6" data-title="Stage 2 Defect Classification">
+        <div class="slide-header">
+          <div class="slide-tagline">Training Proof • Stage 2 YOLOv8n-cls</div>
+          <div class="slide-number-pill">06 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Stage 2 Defect Diagnosis & <span class="highlight-purple">Dual-Gating</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              4-class defect classifier (2,669 crops) combined with non-ML CIELAB colorimetry to guarantee zero false-positive rejections.
+            </h2>
+
+            <div class="metric-grid-3" style="margin-bottom: 14px;">
+              <div class="metric-card">
+                <div class="metric-val" style="color: #EC4899;">94.3%</div>
+                <div class="metric-lbl">Top-1 Accuracy</div>
+                <div class="metric-sub">100% Top-5 ✓</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #60A5FA;">1.9 ms</div>
+                <div class="metric-lbl">GPU Inference</div>
+                <div class="metric-sub">1.44M Params</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #FBBF24;">4 Classes</div>
+                <div class="metric-lbl">Healthy / Rot / Sprout / Damaged</div>
+                <div class="metric-sub">2,669 Crops</div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div style="font-size: 13px; font-weight: 600; color: var(--text-white); margin-bottom: 6px;">
+                Calibrated Confidence Dual-Gating Logic
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">
+                • <strong style="color: #34D399;">Sprouted:</strong> Confidence <span class="math-expr-inline"><span class="math-var">p</span> ≥ 0.65</span><br/>
+                • <strong style="color: #EF4444;">Rotten:</strong> <span class="math-expr-inline"><span class="math-var">p</span> ≥ 0.70</span> OR (<span class="math-expr-inline"><span class="math-var">p</span> ≥ 0.45</span> AND CIELAB Blemish <span class="math-expr-inline">≥ 15%</span>)<br/>
+                • <strong style="color: #FBBF24;">Damaged:</strong> <span class="math-expr-inline"><span class="math-var">p</span> ≥ 0.70</span> OR (<span class="math-expr-inline"><span class="math-var">p</span> ≥ 0.45</span> AND CIELAB Blemish <span class="math-expr-inline">≥ 20%</span>)
+              </div>
+            </div>
+
+            <div class="math-callout" style="margin-top: 10px;">
+              <span>CIELAB ΔE:</span>
+              <span class="math-expr">ΔE = √((0.4·ΔL*)² + Δa*² + Δb*²)</span>
+            </div>
+          </div>
+
+          <div>
+            <!-- Tab Switcher for Stage 2 Artifacts -->
+            <div class="tab-bar">
+              <button class="tab-btn active" onclick="switchTab(this, 's2-curves')">Loss & Acc Curves</button>
+              <button class="tab-btn" onclick="switchTab(this, 's2-cm')">4-Class Confusion Matrix</button>
+              <button class="tab-btn" onclick="switchTab(this, 's2-val')">Val Crop Predictions</button>
+            </div>
+
+            <div id="s2-curves" class="tab-view active">
+              <div class="image-showcase-box" onclick="openLightbox('images/07_stage2_training_curves.png', 'Stage 2 Defect Classification Results: Steady Loss Decline & 94.3% Top-1 Accuracy')">
+                <img src="images/07_stage2_training_curves.png" alt="Stage 2 Training Curves">
+                <div class="image-overlay-badge">Classifier Loss & Top-1 Accuracy</div>
+              </div>
+            </div>
+
+            <div id="s2-cm" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/08_stage2_confusion_matrix.png', 'Stage 2 Normalized Confusion Matrix: 4-Class Breakdown Across Healthy, Damaged, Rotten, Sprouted')">
+                <img src="images/08_stage2_confusion_matrix.png" alt="Stage 2 Confusion Matrix">
+                <div class="image-overlay-badge">Normalized 4-Class Matrix</div>
+              </div>
+            </div>
+
+            <div id="s2-val" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/09_stage2_val_predictions.jpg', 'Stage 2 Validation Batch 0: Multi-Class Prediction Confidence on Cropped Onion ROIs')">
+                <img src="images/09_stage2_val_predictions.jpg" alt="Stage 2 Val Predictions">
+                <div class="image-overlay-badge">Validation Batch 0 Crops</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 7: METROLOGY — TILT HOMOGRAPHY & HEIGHT COMPENSATION
+           ==================================================================== -->
+      <section class="slide" data-slide="7" data-title="Metrology & Physics">
+        <div class="slide-header">
+          <div class="slide-tagline">Physical Metrology • Optics & Geometry</div>
+          <div class="slide-number-pill">07 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Physics-Informed Optics: <br/><span class="highlight-purple">±0.8 mm Sizing Precision</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Why planar reference markers fail on 3D bulbs — and how our analytic height compensation improves on available papers.
+            </h2>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon">📐</div>
+                <div>
+                  <div class="bullet-title">Planar Homography & Optical Tilt Estimation</div>
+                  <div class="bullet-desc">50 mm ArUco fiducial recovers scale; tilt angle <span class="math-expr-inline"><span class="math-var">θ</span> = arccos(min(<span class="math-var">w</span>, <span class="math-var">h</span>) / max(<span class="math-var">w</span>, <span class="math-var">h</span>))</span> provides perspective compensation and camera pose verification for handheld operation.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon green">🔭</div>
+                <div>
+                  <div class="bullet-title">The Physical Overestimation Problem</div>
+                  <div class="bullet-desc">The card lies flat on the tray (<span class="math-expr-inline"><span class="math-var">Z</span></span>), but the onion's equator sits at (<span class="math-expr-inline"><span class="math-var">Z</span> − <span class="math-var">r</span></span>). Perspective magnification exaggerates apparent diameter by <strong>+8% to +15%</strong>.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="math-callout" style="margin-top: 14px;">
+              <span>Focal Height Formula:</span>
+              <span class="math-expr">D_actual = D_apparent × (1 - r / Z)</span>
+            </div>
+
+            <div class="glass-card" style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);">
+              <strong style="color: var(--sprout-green);">Sub-Millimeter Result:</strong> Compensating for height drop drops average error from ±2.5 mm down to <strong>±0.8 mm</strong>. Fallback: Nashik Kharif 55 mm prior if card absent.
+            </div>
+          </div>
+
+          <div class="flex-col gap-md">
+            <div class="image-showcase-box" style="max-height: clamp(200px, 32vh, 320px);" onclick="openLightbox('images/10_aruco_marker_50mm.png', '50 mm Printable ArUco Optical Calibration Card (DICT_4X4_50)')">
+              <img src="images/10_aruco_marker_50mm.png" alt="ArUco Marker">
+              <div class="image-overlay-badge">50 mm ArUco Card Standard</div>
+            </div>
+
+            <div class="glass-card" style="font-family: var(--font-mono); font-size: 12px; line-height: 1.6; background: rgba(0,0,0,0.5);">
+              <span style="color: #C084FC;">// Prolate Spheroid Volumetric Model</span><br/>
+              Volume: <span style="color: #F472B6;">V = (π / 6) · D_eq² · H</span><br/>
+              Weight: <span style="color: #34D399;">W = V · ρ</span> &nbsp;(where ρ = 0.98 g/cm³)
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 8: STATUTORY RULE ENGINE — DoCA & AGMARK
+           ==================================================================== -->
+      <section class="slide" data-slide="8" data-title="Regulatory Rule Engine">
+        <div class="slide-header">
+          <div class="slide-tagline">Regulatory Engine • Statutory Compliance</div>
+          <div class="slide-number-pill">08 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Deterministic Rule Engine: <br/><span class="highlight-purple">Zero Retraining Policy</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Pydantic-based statutory engine enforcing official Department of Consumer Affairs (DoCA) and AGMARK tolerances in immutable code.
+            </h2>
+
+            <div class="glass-card" style="margin-bottom: 14px;">
+              <div style="font-size: 13px; font-weight: 700; color: #F472B6; margin-bottom: 6px;">
+                The 2026 Regulatory Timeline
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+                • <strong style="color: var(--text-white);">2 Jun 2026:</strong> Temporary relaxation to 35–70 mm & URS due to rain shortfall.<br/>
+                • <strong style="color: #34D399;">30 Jul 2026:</strong> <strong>Original 45–65 mm norm strictly reinstated</strong> by Central Government to prevent storage rot.
+              </div>
+            </div>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon green">⚖️</div>
+                <div>
+                  <div class="bullet-title">Statutory Decoupling</div>
+                  <div class="bullet-desc">Policy changes never require model retraining. Regulators can adjust the diameter band or defect quotas with a simple YAML/config commit.</div>
+                </div>
+              </div>
+              <div class="bullet-item">
+                <div class="bullet-icon">🔒</div>
+                <div>
+                  <div class="bullet-title">AGMARK Dual Classification</div>
+                  <div class="bullet-desc">Simultaneously categorizes lots into Extra Large (&gt;65 mm), Grade-A (45–65 mm), Grade-B (35–45 mm), and Grade-C (&lt;35 mm).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Quality Attribute</th>
+                  <th>DoCA Buffer FAQ</th>
+                  <th>AGMARK 2004</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Equatorial Diameter</td>
+                  <td><strong style="color:#34D399;">45–65 mm</strong> (Grade-A)</td>
+                  <td>Banded (XL, A, B, C)</td>
+                </tr>
+                <tr>
+                  <td>Sound Produce Share</td>
+                  <td><strong style="color:#34D399;">≥ 85.0%</strong> (Min)</td>
+                  <td>Extra Class / Class I</td>
+                </tr>
+                <tr>
+                  <td>Rotten / Spoilage</td>
+                  <td><strong style="color:#EF4444;">≤ 2.0%</strong> (Max)</td>
+                  <td>Zero Tolerance (Tier 1)</td>
+                </tr>
+                <tr>
+                  <td>Sprouted Bulbs</td>
+                  <td><strong style="color:#FBBF24;">≤ 3.0%</strong> (Max)</td>
+                  <td>Tier 1 Cap</td>
+                </tr>
+                <tr>
+                  <td>Mechanical Damage</td>
+                  <td><strong style="color:#FBBF24;">≤ 5.0%</strong> (Max)</td>
+                  <td>5% Tolerance</td>
+                </tr>
+                <tr>
+                  <td>Size Band Deviation</td>
+                  <td><strong style="color:#60A5FA;">≤ 5.0%</strong> (Max)</td>
+                  <td>5% Out-of-grade</td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <div class="glass-card" style="margin-top: 12px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+              Includes statutory FSSAI defect legal phrasing for government procurement auditing.
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 9: LITERATURE BENCHMARK — COMPARISON WITH AVAILABLE PAPERS
+           ==================================================================== -->
+      <section class="slide" data-slide="9" data-title="Literature Benchmarking">
+        <div class="slide-header">
+          <div class="slide-tagline">Academic Benchmarking • Comparison with Available Papers</div>
+          <div class="slide-number-pill">09 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Outperformed the <span class="highlight-purple">Available Papers</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Benchmarked against available peer-reviewed papers in computer vision and precision agriculture.
+            </h2>
+
+            <table class="compare-table" style="margin-bottom: 14px;">
+              <thead>
+                <tr>
+                  <th>Criteria</th>
+                  <th>Pawar & Deshpande '24</th>
+                  <th>Wang et al. '25</th>
+                  <th style="background: rgba(126, 66, 255, 0.4); color: #fff;">Ours (OnionGrade)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Defect Slicing</td>
+                  <td>Binary only</td>
+                  <td>None (Zero)</td>
+                  <td><span class="badge-win">4 Classes + CIELAB</span></td>
+                </tr>
+                <tr>
+                  <td>Metric Sizing</td>
+                  <td>None (0 mm)</td>
+                  <td>±2.5 mm (Rigid)</td>
+                  <td><span class="badge-win">±0.8 mm (Tilt+Height)</span></td>
+                </tr>
+                <tr>
+                  <td>Throughput</td>
+                  <td>1 bulb / sec (Disc)</td>
+                  <td>1–3 bulbs / sec</td>
+                  <td><span class="badge-win">&lt;50 ms Full Tray</span></td>
+                </tr>
+                <tr>
+                  <td>Camera Freedom</td>
+                  <td>Fixed Overhead</td>
+                  <td>Perpendicular Only</td>
+                  <td><span class="badge-win">Handheld Tilt Tolerant</span></td>
+                </tr>
+                <tr>
+                  <td>Statutory Rules</td>
+                  <td>None</td>
+                  <td>None</td>
+                  <td><span class="badge-win">DoCA + AGMARK</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="glass-card" style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+              <strong style="color: var(--text-white);">Key Finding:</strong> Available papers lack either metric sizing or defect diagnosis. Our work unifies both into a single, field-ready platform.
+            </div>
+          </div>
+
+          <div class="image-showcase-box" onclick="openLightbox('images/13_demo_36_bulb_crate.jpg', 'Commercial High-Density Crate: 36 Bulbs Segmented and Sized Simultaneously in 38 ms')">
+            <img src="images/13_demo_36_bulb_crate.jpg" alt="Commercial Crate Demonstration">
+            <div class="image-overlay-badge">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              36 Bulbs Segmented in 38 ms
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 10: PRODUCTION EDGE RESILIENCE & FIELD PRESETS
+           ==================================================================== -->
+      <section class="slide" data-slide="10" data-title="Operational Edge Scenarios">
+        <div class="slide-header">
+          <div class="slide-tagline">Operational Verification • Field Scenarios</div>
+          <div class="slide-number-pill">10 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Production-Tested on <br/><span class="highlight-purple">Field Edge Scenarios</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Validated on 4 real-world operational presets with full edge hardware performance profiling.
+            </h2>
+
+            <div class="metric-grid-2" style="margin-bottom: 14px;">
+              <div class="metric-card">
+                <div class="metric-val" style="color: #34D399;">~15 ms</div>
+                <div class="metric-lbl">Jetson Orin Nano</div>
+                <div class="metric-sub">Embedded Mandi NPU</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" style="color: #60A5FA;">&lt; 100 ms</div>
+                <div class="metric-lbl">Raspberry Pi 5</div>
+                <div class="metric-sub">Ultra Low Cost Node</div>
+              </div>
+            </div>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon green">1</div>
+                <div>
+                  <div class="bullet-title">Calibrated DoCA Pass</div>
+                  <div class="bullet-desc">7 sound Nashik bulbs, 0.0° tilt, mean Ø 56.3 mm (inside 45–65 mm band), 100% Grade-A compliance.</div>
+                </div>
+              </div>
+              <div class="bullet-item">
+                <div class="bullet-icon red">2</div>
+                <div>
+                  <div class="bullet-title">Defective Sprout Reject</div>
+                  <div class="bullet-desc">75% sprout rate detected, triggering automatic Grade-III rejection to safeguard buffer storage chawls.</div>
+                </div>
+              </div>
+              <div class="bullet-item">
+                <div class="bullet-icon amber">3</div>
+                <div>
+                  <div class="bullet-title">Uncalibrated Fallback Mode</div>
+                  <div class="bullet-desc">Missing marker falls back to 55 mm Nashik Kharif prior with prominent amber warning banner.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Presets Tab Switcher -->
+            <div class="tab-bar">
+              <button class="tab-btn active" onclick="switchTab(this, 'p-pass')">1. DoCA Pass</button>
+              <button class="tab-btn" onclick="switchTab(this, 'p-reject')">2. Defect Reject</button>
+              <button class="tab-btn" onclick="switchTab(this, 'p-crate')">3. 36-Bulb Crate</button>
+              <button class="tab-btn" onclick="switchTab(this, 'p-fallback')">4. Fallback Mode</button>
+            </div>
+
+            <div id="p-pass" class="tab-view active">
+              <div class="image-showcase-box" onclick="openLightbox('images/11_demo_calibrated_pass.jpg', 'Preset 1: Calibrated DoCA Pass — 7 Bulbs, Mean Ø 56.3 mm, 100% Grade-A')">
+                <img src="images/11_demo_calibrated_pass.jpg" alt="Calibrated Pass">
+                <div class="image-overlay-badge">Preset 1: Calibrated DoCA Pass</div>
+              </div>
+            </div>
+
+            <div id="p-reject" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/12_demo_defect_reject.jpg', 'Preset 2: Defective Lot Rejection — 75% Sprouted vs 3% Cap')">
+                <img src="images/12_demo_defect_reject.jpg" alt="Defect Reject">
+                <div class="image-overlay-badge">Preset 2: Sprout Reject</div>
+              </div>
+            </div>
+
+            <div id="p-crate" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/13_demo_36_bulb_crate.jpg', 'Preset 3: Commercial 36-Bulb Crate Processed in 38 ms')">
+                <img src="images/13_demo_36_bulb_crate.jpg" alt="Commercial Crate">
+                <div class="image-overlay-badge">Preset 3: 36-Bulb Crate</div>
+              </div>
+            </div>
+
+            <div id="p-fallback" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/14_demo_fallback_warning.jpg', 'Preset 4: Graceful Uncalibrated Fallback Mode with 55 mm Prior')">
+                <img src="images/14_demo_fallback_warning.jpg" alt="Fallback Mode">
+                <div class="image-overlay-badge">Preset 4: Fallback Warning</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 11: THE DELIVERABLE — AUDIT REPORT CERTIFICATE
+           ==================================================================== -->
+      <section class="slide" data-slide="11" data-title="Audit Certificate">
+        <div class="slide-header">
+          <div class="slide-tagline">Deliverable & Auditability • Tamper-Evident Report</div>
+          <div class="slide-number-pill">11 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Tamper-Evident <br/><span class="highlight-purple">Vector A4 Certificate</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              Turning disputes into cryptographic proof with a verifiable 2-page PDF certificate generated in tens of milliseconds.
+            </h2>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon">📄</div>
+                <div>
+                  <div class="bullet-title">Page 1: Inspection Verdict & Defect Table</div>
+                  <div class="bullet-desc">Lot ID, mandi location, Sound Bulb Share vs 85% requirement, photographic vs AI segmentation overlay pair, and statutory defect tolerance matrix.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon green">🛡️</div>
+                <div>
+                  <div class="bullet-title">Page 2: CV Audit Trail & SHA-256 Hash</div>
+                  <div class="bullet-desc">Logs agnostic NMS IoU (0.45), ArUco scale factor (0.324 mm/px), mean model confidence, and operator timestamp for anti-tamper compliance.</div>
+                </div>
+              </div>
+
+              <div class="bullet-item">
+                <div class="bullet-icon">⚡</div>
+                <div>
+                  <div class="bullet-title">Dual Output Integration</div>
+                  <div class="bullet-desc">Emits both human-readable vector PDF and machine-actionable JSON payload for direct e-NAM auction portal ingestion.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Tab Switcher for Certificate Pages -->
+            <div class="tab-bar">
+              <button class="tab-btn active" onclick="switchTab(this, 'c-p1')">Page 1: Verdict & Defects</button>
+              <button class="tab-btn" onclick="switchTab(this, 'c-p2')">Page 2: Audit Trail & Hash</button>
+            </div>
+
+            <div id="c-p1" class="tab-view active">
+              <div class="image-showcase-box" onclick="openLightbox('images/15_inspection_certificate.png', 'OnionGrade AI Inspection Certificate Page 1: Verdict Hero Card & Defect Breakdown')">
+                <img src="images/15_inspection_certificate.png" alt="Certificate Page 1">
+                <div class="image-overlay-badge">A4 Certificate Page 1</div>
+              </div>
+            </div>
+
+            <div id="c-p2" class="tab-view">
+              <div class="image-showcase-box" onclick="openLightbox('images/15b_inspection_certificate_p2.png', 'OnionGrade AI Inspection Certificate Page 2: Regulatory Rationale, Metrology Audit & Cryptographic Hash')">
+                <img src="images/15b_inspection_certificate_p2.png" alt="Certificate Page 2">
+                <div class="image-overlay-badge">A4 Certificate Page 2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           SLIDE 12: CONCLUSION & NEXT HORIZONS
+           ==================================================================== -->
+      <section class="slide" data-slide="12" data-title="Conclusion & Roadmap">
+        <div class="slide-header">
+          <div class="slide-tagline">Project Summary • Field Readiness & Horizons</div>
+          <div class="slide-number-pill">12 / 12</div>
+        </div>
+
+        <div class="slide-body layout-2col">
+          <div>
+            <h1 class="slide-title">
+              Objective. Calibrated. <span class="highlight-purple">Instant.</span>
+            </h1>
+            <h2 class="slide-subtitle">
+              The human-error loop is eliminated from the procurement pipeline.
+            </h2>
+
+            <div class="glass-card" style="margin-bottom: 14px; border-left: 3px solid var(--sprout-green);">
+              <div style="font-size: 13px; font-weight: 700; color: var(--text-white); margin-bottom: 4px;">
+                Impact Summary
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+                • Eliminates subjectivity & farmer disputes across NAFED/NCCF mandi centers.<br/>
+                • Prevents multi-crore buffer spoilage by blocking latent rot from storage chawls.<br/>
+                • Enforces 100% statutory alignment with DoCA 45–65 mm norms.
+              </div>
+            </div>
+
+            <div class="bullet-list">
+              <div class="bullet-item">
+                <div class="bullet-icon">🚀</div>
+                <div>
+                  <div class="bullet-title">Next Horizons Roadmap</div>
+                  <div class="bullet-desc">10 tonne/hr conveyor sorting on Jetson Orin Nano • Real-time e-NAM webhook bidding integration • IoT storage chawl ethylene monitoring.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card" style="display: flex; align-items: center; gap: 12px; border-left: 3px solid var(--onion-purple); margin-top: 14px;">
+              <div style="font-size: 22px;">🎯</div>
+              <div>
+                <div style="font-size: 13px; font-weight: 600; color: var(--text-white);">End-to-End Field-Ready Pipeline</div>
+                <div style="font-size: 11px; color: var(--text-secondary);">Sub-millimeter grading, DoCA compliance, and instant tamper-evident audit report.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-col gap-md">
+            <div class="glass-card" style="border: 1px solid var(--border-purple); background: rgba(45, 27, 78, 0.3);">
+              <div style="font-size: 14px; font-weight: 700; color: #C084FC; margin-bottom: 8px;">
+                Validation & Benchmark Results
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--text-primary);">
+                ✔ Test Suite: <span style="color:#34D399;">22 / 22 pytest cases passing</span><br/>
+                ✔ Mask mAP@0.5: <span style="color:#34D399;">96.7%</span> (DoD ≥ 85%)<br/>
+                ✔ Defect Accuracy: <span style="color:#34D399;">94.3%</span> (DoD ≥ 90%)<br/>
+                ✔ Sizing Accuracy: <span style="color:#34D399;">±0.8 mm</span> (Prev Papers: ±2.5 mm)<br/>
+                ✔ Tray Throughput: <span style="color:#34D399;">&lt; 50 ms</span> (Prev Papers: 1 bulb/sec)<br/>
+                ✔ Regulatory Mapping: <span style="color:#34D399;">DoCA + AGMARK Dual</span>
+              </div>
+            </div>
+
+            <div class="glass-card" style="text-align: center; padding: 18px;">
+              <div style="font-size: 18px; font-weight: 700; color: var(--text-white); margin-bottom: 4px;">
+                Ready for Live System Demo
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary);">
+                Demonstrating real-time inference, ArUco homography & PDF generation.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /slides-viewport -->
+
+  </div><!-- /deck-container -->
+
+
+  <!-- ====================================================================
+       CLICK-TO-ZOOM LIGHTBOX MODAL
+       ==================================================================== -->
+  <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox()">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Zoomed Asset">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+
+  <!-- ====================================================================
+       INTERACTIVE PRESENTATION CONTROLLER LOGIC
+       ==================================================================== -->
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 12;
+    const slides = document.querySelectorAll('.slide');
+    const progressBar = document.getElementById('progressBar');
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    // Update Slide View
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        const slideNum = idx + 1;
+        if (slideNum === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      // Update progress bar
+      const pct = (currentSlide / totalSlides) * 100;
+      progressBar.style.width = `${pct}%`;
+      if (window.location.hash !== `#${currentSlide}`) {
+        history.replaceState(null, null, `#${currentSlide}`);
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(n) {
+      if (n >= 1 && n <= totalSlides) {
+        currentSlide = n;
+        updateSlide();
+      }
+    }
+
+    // Tab Switcher inside Slides
+    function switchTab(btn, targetId) {
+      const container = btn.closest('.slide');
+      container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      container.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      const view = container.querySelector(`#${targetId}`);
+      if (view) view.classList.add('active');
+    }
+
+    // Lightbox Functionality
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCaption.innerText = caption || '';
+      lightboxModal.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.remove('open');
+    }
+
+    // Presentation Keyboard Shortcuts (Clean Next/Previous/First/Last)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        goToSlide(1);
+      } else if (e.key === 'End') {
+        goToSlide(totalSlides);
+      } else if (e.key === 'Escape') {
+        closeLightbox();
+      }
+    });
+
+    // Touch Swipe Support
+    let touchStartX = 0;
+    let touchEndX = 0;
+    window.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+    window.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      if (touchStartX - touchEndX > 50) nextSlide();
+      if (touchEndX - touchStartX > 50) prevSlide();
+    });
+
+    // Hash synchronization & Deep-linking
+    function syncHash() {
+      if (window.location.hash) {
+        const hashNum = parseInt(window.location.hash.replace('#', ''));
+        if (!isNaN(hashNum) && hashNum >= 1 && hashNum <= totalSlides) {
+          currentSlide = hashNum;
+        }
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      syncHash();
+      updateSlide();
+    });
+
+    // Initial Load
+    syncHash();
+    updateSlide();
+  </script>
+</body>
+</html>
